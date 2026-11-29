@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXO_URL-converter — Video Stream Link</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;min-height:100vh;
+background:linear-gradient(120deg,#0f0c29,#302b63,#24243e,#7b2ff7,#00d4ff);background-size:300% 300%;animation:bgmove 14s ease infinite;overflow-x:hidden}
+@keyframes bgmove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.wrap{max-width:680px;margin:0 auto;padding:22px 16px 40px;position:relative;z-index:2}
+.banner{text-align:center;padding:26px 16px;border-radius:22px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);box-shadow:0 0 40px rgba(123,47,247,.7);animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.banner h1{margin:0;font-size:34px;letter-spacing:1px;background:linear-gradient(90deg,#ff00cc,#ffcc00,#00ffcc,#00d4ff);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 200%;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.banner p{margin:8px 0 0;opacity:.9}
+.glow{height:4px;border-radius:99px;margin:18px 0;background:linear-gradient(90deg,#ff00cc,#00d4ff,#ffcc00);animation:shine 2s linear infinite;background-size:200% 200%}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:blur(10px);animation:fadeUp .7s ease both;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card:nth-child(2){animation-delay:.1s}.card:nth-child(3){animation-delay:.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:none}}
+.drop{border:2px dashed rgba(255,255,255,.6);border-radius:16px;padding:26px;text-align:center;font-size:18px;cursor:pointer;transition:.3s}
+.drop:hover{border-color:#00ffcc;transform:scale(1.02);box-shadow:0 0 25px rgba(0,255,204,.4)}
+button{background:linear-gradient(90deg,#ff00cc,#7b2ff7);color:#fff;border:0;border-radius:99px;padding:12px 18px;margin:6px 6px 6px 0;cursor:pointer;font-weight:700;font-size:15px;transition:.25s;box-shadow:0 5px 18px rgba(255,0,204,.45)}
+button:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 8px 25px rgba(0,212,255,.6)}
+button.ghost{background:rgba(255,255,255,.15);box-shadow:none}
+a{color:#7ef9ff;word-break:break-all}
+video{width:100%;border-radius:14px;margin-top:10px}
+.url{font-size:13px;background:rgba(0,0,0,.4);padding:8px;border-radius:8px;display:block}
+.steps{line-height:1.9}
+.footer{text-align:center;margin-top:28px;padding:20px;border-radius:20px;background:linear-gradient(90deg,#ff00cc,#7b2ff7,#00d4ff);background-size:200% 200%;animation:shine 4s linear infinite;font-weight:800;letter-spacing:.5px;box-shadow:0 0 35px rgba(0,212,255,.6)}
+.footer small{display:block;font-weight:600;opacity:.95;margin-top:6px}
+.bubbles{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.bubbles span{position:absolute;bottom:-40px;border-radius:50%;background:rgba(255,255,255,.18);animation:rise 9s linear infinite}
+.bubbles span:nth-child(1){left:10%;width:22px;height:22px;animation-delay:0s}
+.bubbles span:nth-child(2){left:30%;width:14px;height:14px;animation-delay:2s}
+.bubbles span:nth-child(3){left:55%;width:30px;height:30px;animation-delay:1s}
+.bubbles span:nth-child(4){left:75%;width:16px;height:16px;animation-delay:3s}
+.bubbles span:nth-child(5){left:90%;width:24px;height:24px;animation-delay:1.5s}
+@keyframes rise{to{transform:translateY(-110vh)}}
+</style></head>
+<body>
+<div class="bubbles"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="wrap">
+<div class="banner"><h1>⚡ AXO_URL-converter ⚡</h1><p>Upload a video → Get a streaming URL → Play it in MX Player</p></div>
+<div class="glow"></div>
+<div class="card">
+<div class="drop" onclick="document.getElementById('file').click()">📁 Tap to pick a video<br><small>MP4 • MOV • up to 500 MB</small></div>
+<input type="file" id="file" accept="video/*" hidden>
+<br><button onclick="upload()">🚀 Upload &amp; Make Link</button>
+<p id="status"></p>
+</div>
+<div id="result"></div>
+<div class="card steps"><b>🎮 How to play in MX Player</b><br>1️⃣ Upload your video above<br>2️⃣ Copy the streaming URL<br>3️⃣ MX Player → ⋮ menu → Network stream<br>4️⃣ Paste URL → OK → it plays! 🍿</div>
+<h2>🎬 Your videos</h2>
+<div id="list"></div>
+<div class="footer">Made by 𝙱𝙾𝙾𝙶𝚈𝙼𝙰𝙽<small>SPONS BY DSP-AZHAN</small></div>
+</div>
+<script>
+async function load(){
+  const r=await fetch('/api/videos'); const v=await r.json();
+  document.getElementById('list').innerHTML=v.map(x=>{
+    const full=location.origin+x.url;
+    const mx='intent://'+location.host+x.url+'#Intent;package=com.mxtech.videoplayer.ad;scheme=https;end';
+    return `<div class="card"><b>🎬 ${x.name}</b><br><span class="url">${full}</span>
+    <video src="${x.url}" controls preload="metadata"></video><br>
+    <button onclick="navigator.clipboard.writeText('${full}');this.textContent='Copied ✓'">📋 Copy link</button>
+    <a href="${mx}"><button>▶️ Open in MX Player</button></a>
+    <button class="ghost" onclick="del('${x.name}')">🗑 Delete</button></div>`}).join('') || '<p>No videos yet — upload your first one! ✨</p>';
+}
+async function upload(){
+  const f=document.getElementById('file').files[0]; if(!f){alert('Pick a video first');return;}
+  document.getElementById('status').textContent='⏳ Uploading... please wait';
+  const fd=new FormData(); fd.append('video',f);
+  const r=await fetch('/api/upload',{method:'POST',body:fd}); const d=await r.json();
+  if(d.error){document.getElementById('status').textContent=d.error;return;}
+  document.getElementById('status').textContent='✅ Done! Your link is ready';
+  document.getElementById('result').innerHTML=`<div class="card"><b>🔗 Streaming URL:</b><br><span class="url">${d.fullUrl}</span><br><br>
+  <button onclick="navigator.clipboard.writeText('${d.fullUrl}');this.textContent='Copied ✓'">📋 Copy link</button>
+  <a href="intent://${location.host}${d.url}#Intent;package=com.mxtech.videoplayer.ad;scheme=https;end"><button>▶️ Open in MX Player</button></a><br><br>
+  <video src="${d.url}" controls></video></div>`;
+  load();
+}
+async function del(n){ if(!confirm('Delete '+n+'?'))return; await fetch('/api/videos/'+encodeURIComponent(n),{method:'DELETE'}); load(); }
+load();
+</script></body></html>
